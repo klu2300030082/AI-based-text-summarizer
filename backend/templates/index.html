@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Text Summarizer</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+    margin:0;
+    font-family:'Poppins', sans-serif;
+    background:#f4f6fb;
+    height:100vh;
+}
+
+/* HEADER */
+.header{
+    background:white;
+    padding:25px 50px;
+    font-size:24px;
+    font-weight:600;
+    box-shadow:0 4px 15px rgba(0,0,0,0.05);
+}
+
+/* MAIN LAYOUT */
+.container{
+    display:flex;
+    gap:40px;
+    padding:40px 60px;
+    height:calc(100vh - 100px);
+}
+
+/* CARD DESIGN */
+.card{
+    flex:1;
+    background:white;
+    padding:30px;
+    border-radius:16px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.08);
+    display:flex;
+    flex-direction:column;
+}
+
+/* TEXTAREAS BIGGER */
+textarea{
+    width:100%;
+    height:420px;              /* BIGGER TEXT AREA */
+    resize:none;
+    border:none;
+    outline:none;
+    font-size:16px;
+    line-height:1.7;
+    background:#fafafa;
+    padding:15px;
+    border-radius:10px;
+}
+
+/* CONTROLS */
+.controls{
+    margin-top:20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+/* BUTTONS */
+button{
+    padding:12px 24px;
+    border:none;
+    background:#5c6cff;
+    color:white;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:500;
+    font-size:15px;
+}
+
+button:hover{
+    background:#3d4bdb;
+}
+
+.wordcount{
+    font-size:14px;
+    color:#777;
+}
+
+.copybtn{
+    background:#00b894;
+}
+
+.copybtn:hover{
+    background:#009e7f;
+}
+
+.loader{
+    display:none;
+    font-size:14px;
+    color:#5c6cff;
+    margin-top:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+AI Text Summarizer (GAN Based)
+</div>
+
+<div class="container">
+
+    <!-- INPUT -->
+    <div class="card">
+        <h3>Input Text</h3>
+        <textarea id="inputText" placeholder="Paste your text here..."></textarea>
+
+        <div class="controls">
+            <button onclick="summarize()">Summarize</button>
+            <div class="wordcount" id="inputCount">0 words</div>
+        </div>
+
+        <div class="loader" id="loader">Generating summary...</div>
+    </div>
+
+    <!-- OUTPUT -->
+    <div class="card">
+        <h3>Generated Summary</h3>
+        <textarea id="outputText" readonly></textarea>
+
+        <div class="controls">
+            <button class="copybtn" onclick="copyText()">Copy</button>
+            <div class="wordcount" id="outputCount">0 words</div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+const inputBox = document.getElementById("inputText");
+const outputBox = document.getElementById("outputText");
+const loader = document.getElementById("loader");
+
+inputBox.addEventListener("input", ()=>{
+    let words = inputBox.value.trim().split(/\s+/).filter(w=>w.length>0);
+    document.getElementById("inputCount").innerText = words.length + " words";
+});
+
+async function summarize(){
+
+    const text = inputBox.value;
+
+    if(text.length < 10){
+        alert("Please enter longer text.");
+        return;
+    }
+
+    loader.style.display = "block";
+
+    const response = await fetch("/summarize",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({text:text})
+    });
+
+    const data = await response.json();
+
+    loader.style.display = "none";
+
+    outputBox.value = data.summary;
+
+    let words = data.summary.trim().split(/\s+/).filter(w=>w.length>0);
+    document.getElementById("outputCount").innerText = words.length + " words";
+}
+
+function copyText(){
+    outputBox.select();
+    document.execCommand("copy");
+    alert("Copied to clipboard!");
+}
+
+</script>
+
+</body>
+</html>
